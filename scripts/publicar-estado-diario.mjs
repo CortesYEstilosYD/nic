@@ -136,7 +136,7 @@ async function publishInstagramStory({ igUserId, token, imageUrl }) {
 }
 
 async function sendTelegramCopyForWhatsAppAndTikTok({ botToken, chatId, imageBuffer, filename, dayInfo }) {
-  console.log('Enviando copia lista a Telegram para subir a Estado de WhatsApp Business y TikTok...');
+  console.log('Enviando copia lista a tu Telegram privado para Estado de WhatsApp Business y TikTok...');
   const caption = [
     `💈 *Barbería Cortes y Estilos YD* — ${dayInfo.label}`,
     `🟢 Ya estamos atendiendo hoy: *${dayInfo.hours}*`,
@@ -161,7 +161,34 @@ async function sendTelegramCopyForWhatsAppAndTikTok({ botToken, chatId, imageBuf
   if (!res.ok || !data.ok) {
     throw new Error(`Error enviando copia por Telegram (${res.status}): ${JSON.stringify(data)}`);
   }
-  console.log('✅ Imagen enviada a Telegram correctamente.');
+  console.log('✅ Imagen enviada a tu Telegram privado correctamente.');
+}
+
+async function publishTelegramPublicChannel({ botToken, channelId, imageBuffer, filename, dayInfo }) {
+  console.log(`Publicando aviso diario en el Canal público de Telegram (${channelId})...`);
+  const caption = [
+    `💈 *¡Ya estamos atendiendo en Barbería Cortes y Estilos YD!*`,
+    `🟢 *Horario hoy (${dayInfo.label}):* ${dayInfo.hours}`,
+    `📍 KM27 Carretera Sur, 2 cuadras arriba camino de Temoa, El Crucero`,
+    `📱 Aparta tu silla por WhatsApp: https://wa.me/50588767598`,
+    `🌐 Página web: ${SITE_BASE_URL}`,
+  ].join('\n');
+
+  const form = new FormData();
+  form.append('chat_id', channelId);
+  form.append('caption', caption);
+  form.append('parse_mode', 'Markdown');
+  form.append('photo', new Blob([imageBuffer], { type: 'image/jpeg' }), filename);
+
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+    method: 'POST',
+    body: form,
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok || !data.ok) {
+    throw new Error(`Error publicando en Canal de Telegram (${res.status}): ${JSON.stringify(data)}`);
+  }
+  console.log(`✅ Aviso diario publicado en el Canal de Telegram ${channelId} (message_id=${data.result?.message_id || 'OK'}).`);
 }
 
 async function main() {
@@ -191,6 +218,7 @@ async function main() {
   const igUserId = (process.env.IG_USER_ID || '').trim();
   const tgToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const tgChatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  const tgChannelId = (process.env.TELEGRAM_CHANNEL_ID || '').trim();
 
   if (!fbPageId || !fbToken) {
     throw new Error(
@@ -226,10 +254,26 @@ async function main() {
         dayInfo,
       });
     } catch (err) {
-      console.error('⚠️ Aviso: falló el envío opcional a Telegram:', err.message);
+      console.error('⚠️ Aviso: falló el envío opcional a Telegram privado:', err.message);
     }
   } else {
-    console.log('ℹ️ Telegram opcional no configurado (puedes activarlo gratis cuando quieras).');
+    console.log('ℹ️ Telegram privado no configurado.');
+  }
+
+  if (tgToken && tgChannelId) {
+    try {
+      await publishTelegramPublicChannel({
+        botToken: tgToken,
+        channelId: tgChannelId,
+        imageBuffer,
+        filename,
+        dayInfo,
+      });
+    } catch (err) {
+      console.error('⚠️ Aviso: falló la publicación en el Canal de Telegram:', err.message);
+    }
+  } else {
+    console.log('ℹ️ TELEGRAM_CHANNEL_ID no configurado; se omitió el Canal público de Telegram.');
   }
 }
 
