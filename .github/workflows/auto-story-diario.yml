@@ -52,6 +52,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_BASE_URL: https://cortesyestilos.amplify.app
           DAY_OVERRIDE: ${{ github.event.inputs.dia_override || 'auto' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
