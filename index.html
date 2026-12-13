@@ -342,9 +342,15 @@
                     </div>
 
                     <form id="booking-form" onsubmit="sendWhatsAppBooking(event)" class="lg:col-span-7 space-y-4 bg-dark-950/70 p-5 sm:p-7 rounded-2xl border border-white/10">
-                        <div>
-                            <label for="client-name" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Tu Nombre *</label>
-                            <input type="text" id="client-name" required placeholder="Ej: José Martínez" class="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="client-name" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Tu Nombre *</label>
+                                <input type="text" id="client-name" required placeholder="Ej: José Martínez" class="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label for="client-phone" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Teléfono / WhatsApp *</label>
+                                <input type="tel" id="client-phone" required placeholder="Ej: 8876-7598" class="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
                         </div>
                         <div>
                             <label for="service-select" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Servicio *</label>
@@ -373,9 +379,10 @@
                                 </select>
                             </div>
                         </div>
-                        <button type="submit" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition-all">
+                        <div id="booking-status" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold"></div>
+                        <button id="booking-submit-btn" type="submit" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition-all">
                             <i class="fa-brands fa-whatsapp text-xl"></i>
-                            <span>Enviar Reserva al (505) 8876-7598</span>
+                            <span>Guardar Cita y Enviar por WhatsApp</span>
                         </button>
                     </form>
                 </div>
@@ -494,7 +501,94 @@
     <footer class="bg-dark-950 border-t border-white/10 py-8 text-center text-xs text-gray-400">
         <p>© 2026 Barbería Cortes y Estilos YD. Todos los derechos reservados.</p>
         <p class="mt-2">Instagram: <a href="https://instagram.com/barberia_cortes_y_estlios_yd" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:underline">@barberia_cortes_y_estlios_yd</a></p>
+        <p class="mt-4">
+            <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-900 hover:bg-dark-800 border border-white/10 text-[11px] text-gray-400 hover:text-gold-400 transition-colors">
+                <i class="fa-solid fa-lock text-[10px]"></i> Panel Admin Citas
+            </button>
+        </p>
     </footer>
+
+    <!-- MODAL PANEL ADMIN CITAS -->
+    <div id="admin-modal" onclick="if(event.target === this) closeAdminModal()" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="relative max-w-5xl w-full max-h-[90vh] bg-dark-900 border border-gold-500/30 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+            <div class="px-5 sm:px-7 py-4 bg-dark-950 border-b border-white/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-serif text-lg sm:text-xl font-extrabold text-white leading-tight">Panel de Citas y Clientes</h3>
+                        <p class="text-[11px] text-gray-400">Base de datos AWS PostgreSQL · Barbería YD</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="admin-logout-btn" type="button" onclick="adminLogout()" class="hidden px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-gray-300 hover:text-red-300 text-xs font-bold border border-white/10 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Salir
+                    </button>
+                    <button type="button" onclick="closeAdminModal()" aria-label="Cerrar panel" class="w-9 h-9 rounded-full bg-dark-800 hover:bg-gold-500 text-white hover:text-dark-950 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-7 overflow-y-auto flex-1">
+                <!-- Vista Login / Primer Acceso -->
+                <div id="admin-auth-view" class="max-w-md mx-auto py-4 space-y-5">
+                    <div class="text-center space-y-1">
+                        <h4 id="admin-auth-title" class="text-white font-extrabold text-lg">Acceso de Administrador</h4>
+                        <p id="admin-auth-subtitle" class="text-xs text-gray-400">Inicia sesión con tu correo de administrador para ver y gestionar las citas.</p>
+                    </div>
+                    <form id="admin-auth-form" onsubmit="handleAdminAuth(event)" class="space-y-4 bg-dark-950/70 p-5 rounded-2xl border border-white/10">
+                        <div>
+                            <label for="admin-email" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Correo Admin</label>
+                            <input type="email" id="admin-email" value="j2111romero@gmail.com" required class="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+                        <div>
+                            <label for="admin-password" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Contraseña</label>
+                            <input type="password" id="admin-password" required minlength="8" placeholder="Mínimo 8 caracteres" class="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+                        <div id="admin-auth-msg" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+                        <button id="admin-auth-submit" type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-extrabold text-sm transition-colors">
+                            Iniciar Sesión
+                        </button>
+                    </form>
+                    <div class="text-center">
+                        <button id="admin-toggle-mode-btn" type="button" onclick="toggleAdminAuthMode()" class="text-xs text-gold-400 hover:underline font-semibold">
+                            ¿Primera vez entrando? Crear mi contraseña de administrador
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vista Dashboard Citas -->
+                <div id="admin-dashboard-view" class="hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setAdminFilter('todas')" data-admin-filter="todas" class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 text-dark-950">Todas</button>
+                            <button type="button" onclick="setAdminFilter('pendiente')" data-admin-filter="pendiente" class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-gray-300 border border-white/10">Pendientes</button>
+                            <button type="button" onclick="setAdminFilter('confirmada')" data-admin-filter="confirmada" class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-gray-300 border border-white/10">Confirmadas</button>
+                            <button type="button" onclick="setAdminFilter('completada')" data-admin-filter="completada" class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-gray-300 border border-white/10">Completadas</button>
+                            <button type="button" onclick="setAdminFilter('cancelada')" data-admin-filter="cancelada" class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-gray-300 border border-white/10">Canceladas</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="loadAdminCitas()" class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-white text-xs font-bold border border-white/10">
+                                <i class="fa-solid fa-rotate mr-1"></i> Actualizar
+                            </button>
+                            <button type="button" onclick="exportCitasCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                                <i class="fa-solid fa-file-csv mr-1"></i> Exportar Excel/CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                        <input type="search" id="admin-search" oninput="renderAdminCitas()" placeholder="Buscar por nombre, teléfono o servicio..." class="w-full sm:max-w-sm px-4 py-2.5 rounded-xl bg-dark-800 border border-white/15 text-white text-xs focus:outline-none focus:border-gold-500">
+                        <div id="admin-count" class="text-xs text-gray-400 font-semibold">0 citas registradas</div>
+                    </div>
+
+                    <div id="admin-citas-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL LIGHTBOX -->
     <div id="lightbox-modal" onclick="if(event.target === this) closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
@@ -744,17 +838,57 @@
             document.getElementById("reservar").scrollIntoView({ behavior: "smooth" });
         }
 
-        function sendWhatsAppBooking(event) {
+        const AMPLIFY_BACKEND = {
+            url: "https://cortesyestilosyd-vn0j8k.backend.amplify.app",
+            publishableKey: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsImtpZCI6ImFtcGxpZnlnZW4zLWFwaWtleS1obWFjLXYxIn0.eyJqdGkiOiJrLTFhMDM5YjYzMjBmNjU1M2IwZGQ5YzgxNWFjODdhMTg5IiwiaHR0cHM6Ly9hbXBsaWZ5Z2VuMy5hd3MvY2xhaW1zL2FwaWtleV90eXBlIjoicHVibGlzaGFibGUiLCJodHRwczovL2FtcGxpZnlnZW4zLmF3cy9jbGFpbXMvYmFja2VuZF9pZCI6ImItNjQ1NTA2OGQiLCJodHRwczovL2FtcGxpZnlnZW4zLmF3cy9jbGFpbXMvYnJhbmNoX2lkIjoiYnItNDNlNTZjOGUiLCJodHRwczovL2FtcGxpZnlnZW4zLmF3cy9jbGFpbXMvd3JhcHBlZC1rZXkiOiJBZ1I0RHE4WTBBYjRYOUFDaGV3bmNDeGU0dG9VbXloNV9BMUhrQklOaHduY2pHb0FXd0FEQUFwaVlXTnJaVzVrWDJsa0FBcGlMVFkwTlRVd05qaGtBQWxpY21GdVkyaGZhV1FBQzJKeUxUUXpaVFUyWXpobEFBTnFkR2tBSW1zdE1XRXdNemxpTmpNeU1HWTJOVFV6WWpCa1pEbGpPREUxWVdNNE4yRXhPRGtBQVFBUllYZHpMV3R0Y3kxb2FXVnlZWEpqYUhrQUUyRndhV3RsZVMwM056RXhPRFl5TnpVNU5EY0FYR0Noakh5elZVdVE1NmRzSXlub0hwU3FHLVJvcWt4al9nQnNZQURWZ2lVVVJHRk1LN2FZSWtwdW5QTmN0allTNkdRSzJrUS00UGcwZFZOLWVjczZsdW9raGtZbTlKRlIzNjIxTk5QLXRaQk9YZmtkVjFxcjRsVnFhRW5iQWdBQUVBQXFqRnVpVmN5OWNZYnBZU1pxX01ISV81RmFxTzZhZlExY1p3YVlDSXktampYLWIyeTF5WDJFTGtrVWlrY1JwaUhfX19fX0FBQUFBUUFBQUFBQUFBQUFBQUFBQVFBQUFDQjZISUs4VDJCSkZBTlQxSUhMZWl0b2trX1oyZFhFN1pZNDdTSUV2YWFRWlNSTHdxc1JzbGtNLW5PZnI1UXMwaVEifQ.qxDWn9s9tzY9iKEtT1uWbz7ueIqch3YuYP32rxBoIqw"
+        };
+
+        async function sendWhatsAppBooking(event) {
             event.preventDefault();
             const name = document.getElementById("client-name").value.trim();
+            const phone = document.getElementById("client-phone").value.trim();
             const serviceId = document.getElementById("service-select").value;
             const date = document.getElementById("booking-date").value;
             const time = document.getElementById("booking-time").value;
             const service = SERVICES_DATA.find(s => s.id === serviceId) || SERVICES_DATA[0];
 
+            const statusEl = document.getElementById("booking-status");
+            const submitBtn = document.getElementById("booking-submit-btn");
+            const originalBtnHtml = submitBtn.innerHTML;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-lg"></i><span>Guardando tu cita...</span>';
+            statusEl.className = "hidden";
+
+            let savedInDb = false;
+            try {
+                const res = await fetch(`${AMPLIFY_BACKEND.url}/rest/citas`, {
+                    method: "POST",
+                    headers: {
+                        "apikey": AMPLIFY_BACKEND.publishableKey,
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal"
+                    },
+                    body: JSON.stringify({
+                        nombre: name,
+                        telefono: phone,
+                        servicio: service.name,
+                        fecha: date,
+                        hora: time
+                    })
+                });
+                savedInDb = res.ok;
+            } catch (err) {
+                console.error("Error guardando cita en AWS:", err);
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+
             const message = [
                 `💈 *NUEVA CITA - BARBERÍA YD* 💈`,
                 `👤 *Cliente:* ${name}`,
+                `📱 *Teléfono:* ${phone}`,
                 `✂️ *Servicio:* ${service.name}`,
                 `💰 *Precio:* ${BARBER_CONFIG.currency} ${service.price}`,
                 `📅 *Fecha:* ${date}`,
@@ -762,7 +896,311 @@
                 `📍 *Dirección:* ${BARBER_CONFIG.address}`
             ].join('\n');
 
-            window.open(`https://wa.me/${BARBER_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+            const waLink = `https://wa.me/${BARBER_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+            if (savedInDb) {
+                statusEl.className = "rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+                statusEl.innerHTML = `✅ ¡Cita guardada correctamente para <strong>${escapeHtml(name)}</strong>! Si WhatsApp no se abrió automáticamente, <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="underline text-gold-400">toca aquí para enviar el mensaje</a>.`;
+                document.getElementById("client-name").value = "";
+                document.getElementById("client-phone").value = "";
+            } else {
+                statusEl.className = "rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold bg-amber-500/15 border border-amber-500/40 text-amber-300";
+                statusEl.innerHTML = `⚠️ No se pudo conectar con la base de datos en este momento, pero puedes confirmar tu cita directo por WhatsApp: <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="underline text-gold-400">Abrir WhatsApp</a>.`;
+            }
+
+            window.open(waLink, '_blank', 'noopener,noreferrer');
+        }
+
+        // ===== PANEL ADMIN (AWS AMPLIFY POSTGRES + BETTER AUTH) =====
+        let adminJwt = null;
+        let adminAuthMode = 'login'; // 'login' | 'signup'
+        let adminCitasData = [];
+        let adminFilter = 'todas';
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function openAdminModal() {
+            document.getElementById("admin-modal").classList.remove("hidden");
+            if (adminJwt) {
+                showAdminDashboard();
+            } else {
+                tryRestoreAdminSession();
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById("admin-modal").classList.add("hidden");
+        }
+
+        function toggleAdminAuthMode() {
+            adminAuthMode = adminAuthMode === 'login' ? 'signup' : 'login';
+            const title = document.getElementById("admin-auth-title");
+            const sub = document.getElementById("admin-auth-subtitle");
+            const submit = document.getElementById("admin-auth-submit");
+            const toggle = document.getElementById("admin-toggle-mode-btn");
+            const msg = document.getElementById("admin-auth-msg");
+            msg.className = "hidden";
+
+            if (adminAuthMode === 'signup') {
+                title.textContent = "Crear Contraseña de Administrador";
+                sub.textContent = "Solo la primera vez: elige una contraseña segura (mínimo 8 caracteres) para tu cuenta j2111romero@gmail.com.";
+                submit.textContent = "Crear Cuenta Admin y Entrar";
+                toggle.textContent = "Ya tengo contraseña → Iniciar sesión";
+            } else {
+                title.textContent = "Acceso de Administrador";
+                sub.textContent = "Inicia sesión con tu correo de administrador para ver y gestionar las citas.";
+                submit.textContent = "Iniciar Sesión";
+                toggle.textContent = "¿Primera vez entrando? Crear mi contraseña de administrador";
+            }
+        }
+
+        async function fetchAdminJwt(sessionToken) {
+            const headers = { "apikey": AMPLIFY_BACKEND.publishableKey };
+            if (sessionToken) headers["Authorization"] = `Bearer ${sessionToken}`;
+            const res = await fetch(`${AMPLIFY_BACKEND.url}/auth/token`, {
+                method: "GET",
+                credentials: "include",
+                headers
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            return data && data.token ? data.token : null;
+        }
+
+        async function tryRestoreAdminSession() {
+            try {
+                const token = await fetchAdminJwt();
+                if (token) {
+                    adminJwt = token;
+                    showAdminDashboard();
+                }
+            } catch (e) { /* no active session */ }
+        }
+
+        async function handleAdminAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById("admin-email").value.trim();
+            const password = document.getElementById("admin-password").value;
+            const msg = document.getElementById("admin-auth-msg");
+            const submit = document.getElementById("admin-auth-submit");
+            const origText = submit.textContent;
+
+            submit.disabled = true;
+            submit.textContent = "Verificando...";
+            msg.className = "hidden";
+
+            try {
+                const endpoint = adminAuthMode === 'signup' ? '/auth/sign-up/email' : '/auth/sign-in/email';
+                const payload = adminAuthMode === 'signup'
+                    ? { name: "Admin Barbería YD", email, password }
+                    : { email, password };
+
+                const res = await fetch(`${AMPLIFY_BACKEND.url}${endpoint}`, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "apikey": AMPLIFY_BACKEND.publishableKey,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data.message || data.error || "Credenciales incorrectas o cuenta ya existente.");
+                }
+
+                const jwtFromHeader = res.headers.get("set-auth-jwt");
+                const jwt = jwtFromHeader || await fetchAdminJwt(data.token);
+                if (!jwt) {
+                    throw new Error("Sesión iniciada, pero no se pudo obtener el token de acceso. Intenta iniciar sesión nuevamente.");
+                }
+
+                adminJwt = jwt;
+                document.getElementById("admin-password").value = "";
+                showAdminDashboard();
+            } catch (err) {
+                msg.className = "rounded-xl px-3.5 py-2.5 text-xs font-semibold bg-red-500/15 border border-red-500/40 text-red-300";
+                msg.textContent = err.message || "Error al iniciar sesión.";
+            } finally {
+                submit.disabled = false;
+                submit.textContent = origText;
+            }
+        }
+
+        function showAdminDashboard() {
+            document.getElementById("admin-auth-view").classList.add("hidden");
+            document.getElementById("admin-dashboard-view").classList.remove("hidden");
+            document.getElementById("admin-logout-btn").classList.remove("hidden");
+            loadAdminCitas();
+        }
+
+        async function adminLogout() {
+            try {
+                await fetch(`${AMPLIFY_BACKEND.url}/auth/sign-out`, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "apikey": AMPLIFY_BACKEND.publishableKey, "Content-Type": "application/json" },
+                    body: "{}"
+                });
+            } catch (e) {}
+            adminJwt = null;
+            adminCitasData = [];
+            document.getElementById("admin-dashboard-view").classList.add("hidden");
+            document.getElementById("admin-logout-btn").classList.add("hidden");
+            document.getElementById("admin-auth-view").classList.remove("hidden");
+        }
+
+        async function loadAdminCitas() {
+            const listEl = document.getElementById("admin-citas-list");
+            listEl.innerHTML = '<div class="text-center py-8 text-gray-400 text-xs"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Cargando citas desde AWS...</div>';
+            try {
+                const res = await fetch(`${AMPLIFY_BACKEND.url}/rest/citas?select=*&order=fecha.asc,hora.asc,creado_en.desc`, {
+                    headers: {
+                        "apikey": AMPLIFY_BACKEND.publishableKey,
+                        "Authorization": `Bearer ${adminJwt}`
+                    }
+                });
+                if (res.status === 401) {
+                    adminLogout();
+                    return;
+                }
+                if (!res.ok) throw new Error("No se pudieron cargar las citas.");
+                adminCitasData = await res.json();
+                renderAdminCitas();
+            } catch (err) {
+                listEl.innerHTML = `<div class="text-center py-8 text-red-300 text-xs">${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function setAdminFilter(filter) {
+            adminFilter = filter;
+            document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+                if (btn.dataset.adminFilter === filter) {
+                    btn.className = "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 text-dark-950";
+                } else {
+                    btn.className = "admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-dark-800 text-gray-300 border border-white/10";
+                }
+            });
+            renderAdminCitas();
+        }
+
+        function renderAdminCitas() {
+            const listEl = document.getElementById("admin-citas-list");
+            const countEl = document.getElementById("admin-count");
+            const q = (document.getElementById("admin-search").value || "").trim().toLowerCase();
+
+            const filtered = adminCitasData.filter(c => {
+                const matchFilter = adminFilter === 'todas' || c.estado === adminFilter;
+                const matchSearch = !q ||
+                    (c.nombre || '').toLowerCase().includes(q) ||
+                    (c.telefono || '').toLowerCase().includes(q) ||
+                    (c.servicio || '').toLowerCase().includes(q) ||
+                    (c.fecha || '').toLowerCase().includes(q);
+                return matchFilter && matchSearch;
+            });
+
+            countEl.textContent = `${filtered.length} de ${adminCitasData.length} citas`;
+
+            if (!filtered.length) {
+                listEl.innerHTML = '<div class="text-center py-10 bg-dark-950/60 border border-white/10 rounded-2xl text-gray-400 text-xs">No hay citas en esta vista todavía.</div>';
+                return;
+            }
+
+            const badgeColors = {
+                pendiente: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+                confirmada: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+                completada: "bg-blue-500/15 text-blue-300 border-blue-500/30",
+                cancelada: "bg-red-500/15 text-red-300 border-red-500/30"
+            };
+
+            listEl.innerHTML = filtered.map(c => {
+                const digits = String(c.telefono || '').replace(/\D/g, '');
+                const waNum = digits.length === 8 ? `505${digits}` : digits;
+                const badge = badgeColors[c.estado] || badgeColors.pendiente;
+                return `
+                    <div class="bg-dark-950/80 border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-white font-extrabold text-sm">${escapeHtml(c.nombre)}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${badge}">${escapeHtml(c.estado)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-300">
+                                <span><i class="fa-solid fa-phone text-gold-400 mr-1"></i>${escapeHtml(c.telefono)}</span>
+                                <span><i class="fa-solid fa-scissors text-gold-400 mr-1"></i>${escapeHtml(c.servicio)}</span>
+                                <span><i class="fa-regular fa-calendar text-gold-400 mr-1"></i>${escapeHtml(c.fecha)}</span>
+                                <span><i class="fa-regular fa-clock text-gold-400 mr-1"></i>${escapeHtml(c.hora)}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-bold border border-emerald-500/30 transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Chat</a>` : ''}
+                            <select onchange="updateCitaEstado(${c.id}, this.value)" class="px-2.5 py-1.5 rounded-lg bg-dark-800 border border-white/15 text-white text-xs font-semibold">
+                                <option value="pendiente" ${c.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+                                <option value="confirmada" ${c.estado === 'confirmada' ? 'selected' : ''}>Confirmada</option>
+                                <option value="completada" ${c.estado === 'completada' ? 'selected' : ''}>Completada</option>
+                                <option value="cancelada" ${c.estado === 'cancelada' ? 'selected' : ''}>Cancelada</option>
+                            </select>
+                            <button type="button" onclick="deleteCita(${c.id})" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-300 hover:text-white text-xs font-bold border border-red-500/30 transition-colors" title="Eliminar cita">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function updateCitaEstado(id, nuevoEstado) {
+            try {
+                const res = await fetch(`${AMPLIFY_BACKEND.url}/rest/citas?id=eq.${id}`, {
+                    method: "PATCH",
+                    headers: {
+                        "apikey": AMPLIFY_BACKEND.publishableKey,
+                        "Authorization": `Bearer ${adminJwt}`,
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal"
+                    },
+                    body: JSON.stringify({ estado: nuevoEstado })
+                });
+                if (res.ok) {
+                    const item = adminCitasData.find(c => c.id === id);
+                    if (item) item.estado = nuevoEstado;
+                    renderAdminCitas();
+                }
+            } catch (err) {
+                console.error("Error actualizando cita:", err);
+            }
+        }
+
+        async function deleteCita(id) {
+            if (!confirm("¿Seguro que deseas eliminar esta cita?")) return;
+            try {
+                const res = await fetch(`${AMPLIFY_BACKEND.url}/rest/citas?id=eq.${id}`, {
+                    method: "DELETE",
+                    headers: {
+                        "apikey": AMPLIFY_BACKEND.publishableKey,
+                        "Authorization": `Bearer ${adminJwt}`,
+                        "Prefer": "return=minimal"
+                    }
+                });
+                if (res.ok) {
+                    adminCitasData = adminCitasData.filter(c => c.id !== id);
+                    renderAdminCitas();
+                }
+            } catch (err) {
+                console.error("Error eliminando cita:", err);
+            }
+        }
+
+        function exportCitasCSV() {
+            const headers = ["ID", "Nombre", "Telefono", "Servicio", "Fecha", "Hora", "Estado", "Creado"];
+            const rows = adminCitasData.map(c => [c.id, c.nombre, c.telefono, c.servicio, c.fecha, c.hora, c.estado, c.creado_en]);
+            const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `citas-barberia-yd-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
         }
 
         // Generador de QR con respaldo automático de imagen API si falla el CDN de QRious
@@ -860,9 +1298,12 @@
             dateInput.min = localToday;
         }
 
-        // Cerrar modal con tecla Escape
+        // Cerrar modales con tecla Escape
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeAdminModal();
+            }
         });
 
         document.addEventListener('DOMContentLoaded', () => {
