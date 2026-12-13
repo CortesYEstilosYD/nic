@@ -175,10 +175,10 @@
             <div class="grid lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 text-center lg:text-left space-y-6">
                     <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            Abierto Lunes a Domingo
-                        </span>
+                        <a id="live-status-badge" href="https://wa.me/50588767598?text=Hola%20Barber%C3%ADa%20Cortes%20y%20Estilos%20YD%2C%20vi%20en%20su%20p%C3%A1gina%20que%20est%C3%A1n%20atendiendo%20hoy%20y%20quiero%20agendar%20un%20corte." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider hover:bg-emerald-500/25 transition-colors">
+                            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span id="live-status-text">Abierto Lunes a Domingo</span>
+                        </a>
                         <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-ydblue-600/30 border border-ydblue-600/50 text-gray-200 text-xs font-semibold">
                             <i class="fa-solid fa-map-pin text-gold-400"></i> KM27 Carretera Sur, El Crucero
                         </span>
@@ -561,6 +561,28 @@
 
                 <!-- Vista Dashboard Citas -->
                 <div id="admin-dashboard-view" class="hidden space-y-5">
+                    <!-- Tarjeta rápida: Estado Diario para WhatsApp Business y TikTok -->
+                    <div class="bg-dark-950/90 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <img id="admin-today-story-thumb" src="stories/story-lunes.jpg" alt="Historia de hoy" class="w-12 h-20 object-cover rounded-lg border border-gold-500/40 shrink-0 bg-dark-800">
+                            <div class="space-y-1">
+                                <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+                                    <i class="fa-brands fa-whatsapp"></i> Estado de Hoy (WhatsApp Business &amp; TikTok)
+                                </span>
+                                <h4 id="admin-today-story-title" class="text-white font-extrabold text-sm">Historia lista para compartir</h4>
+                                <p class="text-[11px] text-gray-400">Facebook se sube automático desde GitHub. Usa estos botones para subir la misma imagen a tu Estado de WhatsApp y TikTok en 2 toques.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                            <button type="button" onclick="shareTodayStory()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-share-nodes"></i> Compartir / Guardar Imagen
+                            </button>
+                            <button type="button" onclick="copyTodayStoryCaption()" id="copy-caption-btn" class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-gold-500 text-gray-200 hover:text-dark-950 text-xs font-bold border border-white/10 transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Copiar Texto del Día
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="setAdminFilter('todas')" data-admin-filter="todas" class="admin-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 text-dark-950">Todas</button>
@@ -608,6 +630,12 @@
             </div>
         </div>
     </div>
+
+    <!-- BOTÓN FLOTANTE DE WHATSAPP BUSINESS -->
+    <a id="floating-wa-btn" href="https://wa.me/50588767598?text=Hola%20Barber%C3%ADa%20Cortes%20y%20Estilos%20YD%2C%20quiero%20consultar%20disponibilidad%20para%20hoy." target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp Business" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 bg-emerald-500 hover:bg-emerald-400 text-dark-950 font-extrabold text-xs sm:text-sm px-4 py-3.5 rounded-full shadow-2xl shadow-emerald-500/30 transition-all hover:scale-105">
+        <i class="fa-brands fa-whatsapp text-xl"></i>
+        <span class="hidden sm:inline">WhatsApp Business</span>
+    </a>
 
     <!-- SCRIPT -->
     <script>
@@ -1306,9 +1334,141 @@
             }
         });
 
+        // ===== ESTADO EN VIVO (HORA NICARAGUA) Y COMPARTIR HISTORIA DEL DÍA =====
+        const NICARAGUA_DAYS = [
+            { slug: 'domingo', label: 'Domingo', open: 9, close: 20, hoursText: '9:00 AM - 8:00 PM' },
+            { slug: 'lunes', label: 'Lunes', open: 10, close: 19, hoursText: '10:00 AM - 7:00 PM' },
+            { slug: 'martes', label: 'Martes', open: 10, close: 19, hoursText: '10:00 AM - 7:00 PM' },
+            { slug: 'miercoles', label: 'Miércoles', open: 10, close: 19, hoursText: '10:00 AM - 7:00 PM' },
+            { slug: 'jueves', label: 'Jueves', open: 10, close: 19, hoursText: '10:00 AM - 7:00 PM' },
+            { slug: 'viernes', label: 'Viernes', open: 10, close: 19, hoursText: '10:00 AM - 7:00 PM' },
+            { slug: 'sabado', label: 'Sábado', open: 9, close: 20, hoursText: '9:00 AM - 8:00 PM' }
+        ];
+
+        function getNicaraguaNowInfo() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/Managua',
+                weekday: 'short',
+                hour: 'numeric',
+                minute: 'numeric',
+                hour12: false
+            }).formatToParts(now);
+
+            const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+            const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            const dayIdx = weekdayMap[map.weekday] ?? now.getDay();
+            const hour = parseInt(map.hour, 10) % 24;
+            const minute = parseInt(map.minute, 10) || 0;
+            const dayInfo = NICARAGUA_DAYS[dayIdx];
+            const tomorrowInfo = NICARAGUA_DAYS[(dayIdx + 1) % 7];
+            const isOpen = hour >= dayInfo.open && hour < dayInfo.close;
+            const isBeforeOpen = hour < dayInfo.open;
+            return { dayInfo, tomorrowInfo, hour, minute, isOpen, isBeforeOpen };
+        }
+
+        function formatHour12(h) {
+            const suffix = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return `${h12}:00 ${suffix}`;
+        }
+
+        function updateLiveShopStatus() {
+            const { dayInfo, tomorrowInfo, isOpen, isBeforeOpen } = getNicaraguaNowInfo();
+            const badge = document.getElementById('live-status-badge');
+            const dot = document.getElementById('live-status-dot');
+            const text = document.getElementById('live-status-text');
+            const fab = document.getElementById('floating-wa-btn');
+
+            if (badge && dot && text) {
+                if (isOpen) {
+                    badge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider hover:bg-emerald-500/25 transition-colors";
+                    dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+                    text.textContent = `ATENDIENDO AHORA · Hoy hasta las ${formatHour12(dayInfo.close)}`;
+                } else {
+                    badge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider hover:bg-amber-500/25 transition-colors";
+                    dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                    text.textContent = isBeforeOpen
+                        ? `ABRIMOS HOY A LAS ${formatHour12(dayInfo.open)} · Reserva ya`
+                        : `CERRADO AHORA · Abrimos mañana ${formatHour12(tomorrowInfo.open)}`;
+                }
+            }
+
+            if (fab) {
+                const waText = isOpen
+                    ? `Hola Barbería Cortes y Estilos YD, vi en su página que están atendiendo hoy (${dayInfo.label}) y quiero agendar un corte.`
+                    : `Hola Barbería Cortes y Estilos YD, quiero agendar un turno para mi próximo corte.`;
+                fab.href = `https://wa.me/${BARBER_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+            }
+
+            const thumb = document.getElementById('admin-today-story-thumb');
+            const title = document.getElementById('admin-today-story-title');
+            if (thumb) thumb.src = `stories/story-${dayInfo.slug}.jpg`;
+            if (title) title.textContent = `Historia de ${dayInfo.label} (${dayInfo.hoursText})`;
+        }
+
+        function getTodayStoryCaption() {
+            const { dayInfo } = getNicaraguaNowInfo();
+            return [
+                `💈 ¡Ya estamos atendiendo en Barbería Cortes y Estilos YD!`,
+                `🕒 Horario hoy (${dayInfo.label}): ${dayInfo.hoursText}`,
+                `📍 KM 27 Carretera Sur, 2 cuadras arriba camino de Temoa, El Crucero`,
+                `📱 Reserva tu turno por WhatsApp: https://wa.me/${BARBER_CONFIG.whatsappNumber}`,
+                `🌐 Catálogo y precios: https://cortesyestilos.amplify.app`
+            ].join('\n');
+        }
+
+        async function shareTodayStory() {
+            const { dayInfo } = getNicaraguaNowInfo();
+            const filename = `story-${dayInfo.slug}.jpg`;
+            const url = `stories/${filename}`;
+            const caption = getTodayStoryCaption();
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('No se encontró la imagen del día.');
+                const blob = await res.blob();
+                const file = new File([blob], filename, { type: 'image/jpeg' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: `Barbería Cortes y Estilos YD — ${dayInfo.label}`,
+                        text: caption
+                    });
+                    return;
+                }
+
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = filename;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        async function copyTodayStoryCaption() {
+            const btn = document.getElementById('copy-caption-btn');
+            const orig = btn ? btn.innerHTML : '';
+            try {
+                await navigator.clipboard.writeText(getTodayStoryCaption());
+                if (btn) {
+                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i> ¡Texto copiado!';
+                    setTimeout(() => { btn.innerHTML = orig; }, 2200);
+                }
+            } catch {
+                prompt('Copia el texto del día:', getTodayStoryCaption());
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             setLocalTodayDate();
             setupMobileMenu();
+            updateLiveShopStatus();
+            setInterval(updateLiveShopStatus, 60000);
             renderGallery('todos');
             renderServices('todos');
             populateBookingSelect();
