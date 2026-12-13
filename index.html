@@ -551,7 +551,12 @@
                         </div>
                         <div>
                             <label for="admin-password" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Contraseña</label>
-                            <input type="password" id="admin-password" required minlength="8" placeholder="Mínimo 8 caracteres" class="w-full px-4 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                            <div class="relative">
+                                <input type="password" id="admin-password" required minlength="8" autocomplete="current-password" placeholder="Mínimo 8 caracteres" class="w-full pl-4 pr-12 py-3 rounded-xl bg-dark-800 border border-white/15 text-white text-sm focus:outline-none focus:border-gold-500">
+                                <button type="button" id="admin-password-toggle" onclick="toggleAdminPasswordVisibility()" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-400 hover:text-gold-400 transition-colors">
+                                    <i id="admin-password-eye-icon" class="fa-regular fa-eye text-base"></i>
+                                </button>
+                            </div>
                         </div>
                         <div id="admin-auth-msg" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
                         <button id="admin-auth-submit" type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-extrabold text-sm transition-colors">
@@ -974,7 +979,19 @@
             }
         }
 
+        function toggleAdminPasswordVisibility(forceHide = false) {
+            const input = document.getElementById("admin-password");
+            const icon = document.getElementById("admin-password-eye-icon");
+            const btn = document.getElementById("admin-password-toggle");
+            if (!input || !icon) return;
+            const show = !forceHide && input.type === "password";
+            input.type = show ? "text" : "password";
+            icon.className = show ? "fa-regular fa-eye-slash text-base text-gold-400" : "fa-regular fa-eye text-base";
+            if (btn) btn.setAttribute("aria-pressed", String(show));
+        }
+
         function closeAdminModal() {
+            toggleAdminPasswordVisibility(true);
             document.getElementById("admin-modal").classList.add("hidden");
         }
 
@@ -985,6 +1002,7 @@
             const submit = document.getElementById("admin-auth-submit");
             const toggle = document.getElementById("admin-toggle-mode-btn");
             const msg = document.getElementById("admin-auth-msg");
+            const pwInput = document.getElementById("admin-password");
             msg.className = "hidden";
 
             if (adminAuthMode === 'signup') {
@@ -992,25 +1010,78 @@
                 sub.textContent = "Solo la primera vez: elige una contraseña segura (mínimo 8 caracteres) para tu cuenta j2111romero@gmail.com.";
                 submit.textContent = "Crear Cuenta Admin y Entrar";
                 toggle.textContent = "Ya tengo contraseña → Iniciar sesión";
+                if (pwInput) pwInput.setAttribute("autocomplete", "new-password");
             } else {
                 title.textContent = "Acceso de Administrador";
                 sub.textContent = "Inicia sesión con tu correo de administrador para ver y gestionar las citas.";
                 submit.textContent = "Iniciar Sesión";
                 toggle.textContent = "¿Primera vez entrando? Crear mi contraseña de administrador";
+                if (pwInput) pwInput.setAttribute("autocomplete", "current-password");
             }
         }
 
         async function fetchAdminJwt(sessionToken) {
-            const headers = { "apikey": AMPLIFY_BACKEND.publishableKey };
-            if (sessionToken) headers["Authorization"] = `Bearer ${sessionToken}`;
-            const res = await fetch(`${AMPLIFY_BACKEND.url}/auth/token`, {
-                method: "GET",
-                credentials: "include",
-                headers
-            });
-            if (!res.ok) return null;
-            const data = await res.json();
-            return data && data.token ? data.token : null;
+            const tryFetch = async (useBearer) => {
+                const headers = { "apikey": AMPLIFY_BACKEND.publishableKey };
+                if (useBearer && sessionToken) headers["Authorization"] = `Bearer ${sessionToken}`;
+                const res = await fetch(`${AMPLIFY_BACKEND.url}/auth/token`, {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store",
+                    headers
+                });
+                if (!res.ok) return null;
+                const data = await res.json().catch(() => ({}));
+                return data && data.token ? data.token : null;
+            };
+
+            // Primero por cookie de sesión (más confiable en Better Auth), luego respaldo con Bearer
+            const byCookie = await tryFetch(false);
+            if (byCookie) return byCookie;
+            if (sessionToken) {
+                const byBearer = await tryFetch(true);
+                if (byBearer) return byBearer;
+            }
+            return null;
+        }
+
+        async function resolveAdminJwtWithRetries(res, data, email, password, wasSignup) {
+            const jwtFromHeader = res.headers.get("set-auth-jwt");
+            if (jwtFromHeader) return jwtFromHeader;
+
+            const rawSessionToken = data?.token || data?.session?.token || null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const token = await fetchAdminJwt(rawSessionToken);
+                if (token) return token;
+                await new Promise(r => setTimeout(r, 350));
+            }
+
+            // Si acaba de registrarse y Better Auth aún no emitió JWT, inicia sesión automáticamente sin recargar la página
+            if (wasSignup) {
+                const signInRes = await fetch(`${AMPLIFY_BACKEND.url}/auth/sign-in/email`, {
+                    method: "POST",
+                    credentials: "include",
+                    cache: "no-store",
+                    headers: {
+                        "apikey": AMPLIFY_BACKEND.publishableKey,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                if (signInRes.ok) {
+                    const signInData = await signInRes.json().catch(() => ({}));
+                    const signInHeaderJwt = signInRes.headers.get("set-auth-jwt");
+                    if (signInHeaderJwt) return signInHeaderJwt;
+                    const signInSessionToken = signInData?.token || signInData?.session?.token || null;
+                    for (let attempt = 0; attempt < 3; attempt++) {
+                        const token = await fetchAdminJwt(signInSessionToken);
+                        if (token) return token;
+                        await new Promise(r => setTimeout(r, 350));
+                    }
+                }
+            }
+
+            return null;
         }
 
         async function tryRestoreAdminSession() {
@@ -1030,20 +1101,22 @@
             const msg = document.getElementById("admin-auth-msg");
             const submit = document.getElementById("admin-auth-submit");
             const origText = submit.textContent;
+            const wasSignup = adminAuthMode === 'signup';
 
             submit.disabled = true;
-            submit.textContent = "Verificando...";
+            submit.textContent = wasSignup ? "Creando cuenta y entrando..." : "Verificando...";
             msg.className = "hidden";
 
             try {
-                const endpoint = adminAuthMode === 'signup' ? '/auth/sign-up/email' : '/auth/sign-in/email';
-                const payload = adminAuthMode === 'signup'
+                const endpoint = wasSignup ? '/auth/sign-up/email' : '/auth/sign-in/email';
+                const payload = wasSignup
                     ? { name: "Admin Barbería YD", email, password }
                     : { email, password };
 
                 const res = await fetch(`${AMPLIFY_BACKEND.url}${endpoint}`, {
                     method: "POST",
                     credentials: "include",
+                    cache: "no-store",
                     headers: {
                         "apikey": AMPLIFY_BACKEND.publishableKey,
                         "Content-Type": "application/json"
@@ -1055,14 +1128,16 @@
                     throw new Error(data.message || data.error || "Credenciales incorrectas o cuenta ya existente.");
                 }
 
-                const jwtFromHeader = res.headers.get("set-auth-jwt");
-                const jwt = jwtFromHeader || await fetchAdminJwt(data.token);
+                submit.textContent = "Cargando panel...";
+                const jwt = await resolveAdminJwtWithRetries(res, data, email, password, wasSignup);
                 if (!jwt) {
-                    throw new Error("Sesión iniciada, pero no se pudo obtener el token de acceso. Intenta iniciar sesión nuevamente.");
+                    throw new Error("Cuenta lista, pero tardó en responder la sesión. Toca 'Iniciar Sesión' nuevamente.");
                 }
 
                 adminJwt = jwt;
                 document.getElementById("admin-password").value = "";
+                toggleAdminPasswordVisibility(true);
+                msg.className = "hidden";
                 showAdminDashboard();
             } catch (err) {
                 msg.className = "rounded-xl px-3.5 py-2.5 text-xs font-semibold bg-red-500/15 border border-red-500/40 text-red-300";
@@ -1077,6 +1152,7 @@
             document.getElementById("admin-auth-view").classList.add("hidden");
             document.getElementById("admin-dashboard-view").classList.remove("hidden");
             document.getElementById("admin-logout-btn").classList.remove("hidden");
+            updateLiveShopStatus();
             loadAdminCitas();
         }
 
@@ -1091,21 +1167,32 @@
             } catch (e) {}
             adminJwt = null;
             adminCitasData = [];
+            toggleAdminPasswordVisibility(true);
             document.getElementById("admin-dashboard-view").classList.add("hidden");
             document.getElementById("admin-logout-btn").classList.add("hidden");
             document.getElementById("admin-auth-view").classList.remove("hidden");
         }
 
-        async function loadAdminCitas() {
+        async function loadAdminCitas(retried = false) {
             const listEl = document.getElementById("admin-citas-list");
             listEl.innerHTML = '<div class="text-center py-8 text-gray-400 text-xs"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Cargando citas desde AWS...</div>';
             try {
                 const res = await fetch(`${AMPLIFY_BACKEND.url}/rest/citas?select=*&order=fecha.asc,hora.asc,creado_en.desc`, {
+                    cache: "no-store",
                     headers: {
                         "apikey": AMPLIFY_BACKEND.publishableKey,
                         "Authorization": `Bearer ${adminJwt}`
                     }
                 });
+                if (res.status === 401 && !retried) {
+                    const refreshed = await fetchAdminJwt();
+                    if (refreshed) {
+                        adminJwt = refreshed;
+                        return loadAdminCitas(true);
+                    }
+                    adminLogout();
+                    return;
+                }
                 if (res.status === 401) {
                     adminLogout();
                     return;
