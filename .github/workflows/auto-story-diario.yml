@@ -1,0 +1,58 @@
+name: Publicar Estado Diario (Barbería YD)
+
+on:
+  schedule:
+    # Hora de Nicaragua (America/Managua = UTC-6, sin horario de verano)
+    # Lunes a Viernes 10:00 AM Nicaragua = 16:00 UTC
+    - cron: '0 16 * * 1-5'
+    # Sábado y Domingo 9:00 AM Nicaragua = 15:00 UTC
+    - cron: '0 15 * * 0,6'
+
+  # Permite probar o publicar manualmente en cualquier momento desde GitHub -> Actions
+  workflow_dispatch:
+    inputs:
+      dia_override:
+        description: 'Día a publicar (deja "auto" para usar el día actual en Nicaragua)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - lunes
+          - martes
+          - miercoles
+          - jueves
+          - viernes
+          - sabado
+          - domingo
+      dry_run:
+        description: 'Modo prueba (true = valida todo sin publicar en redes)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  publicar-estado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Publicar Historia diaria en Facebook (y canales opcionales)
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SITE_BASE_URL: https://cortesyestilos.amplify.app
+          DAY_OVERRIDE: ${{ github.event.inputs.dia_override || 'auto' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: node scripts/publicar-estado-diario.mjs
