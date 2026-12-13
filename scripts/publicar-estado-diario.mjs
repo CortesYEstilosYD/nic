@@ -142,9 +142,10 @@ async function sendTelegramCopyForWhatsAppAndTikTok({ botToken, chatId, imageBuf
     `🟢 Ya estamos atendiendo hoy: *${dayInfo.hours}*`,
     `📍 KM27 Carretera Sur, 2 cuadras arriba camino de Temoa, El Crucero`,
     `📱 WhatsApp Citas: https://wa.me/50588767598`,
+    `📢 Canal WhatsApp: ${SITE_BASE_URL}/canal-whatsapp/`,
     `🌐 Web: ${SITE_BASE_URL}`,
     '',
-    '👉 Guarda esta imagen y compártela en tu *Estado de WhatsApp Business* y *TikTok* en 2 toques.',
+    '👉 Guarda esta imagen y compártela en 2 toques en tu *Estado de WhatsApp Business*, en tu *Canal de WhatsApp* (https://whatsapp.com/channel/0029VbBAquS4IBh5Vpwjvb3c) y en *TikTok*.',
   ].join('\n');
 
   const form = new FormData();
@@ -171,6 +172,7 @@ async function publishTelegramPublicChannel({ botToken, channelId, imageBuffer, 
     `🟢 *Horario hoy (${dayInfo.label}):* ${dayInfo.hours}`,
     `📍 KM27 Carretera Sur, 2 cuadras arriba camino de Temoa, El Crucero`,
     `📱 Aparta tu silla por WhatsApp: https://wa.me/50588767598`,
+    `📢 Síguenos también en Canal de WhatsApp: ${SITE_BASE_URL}/canal-whatsapp/`,
     `🌐 Página web: ${SITE_BASE_URL}`,
   ].join('\n');
 
