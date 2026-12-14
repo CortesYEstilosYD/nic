@@ -3,10 +3,16 @@ name: Publicar Estado Diario (Barbería YD)
 on:
   schedule:
     # Hora de Nicaragua (America/Managua = UTC-6, sin horario de verano)
-    # Lunes a Viernes 10:00 AM Nicaragua = 16:00 UTC
-    - cron: '0 16 * * 1-5'
-    # Sábado y Domingo 9:00 AM Nicaragua = 15:00 UTC
-    - cron: '0 15 * * 0,6'
+    # Usamos minutos impares fuera de :00 (cuando GitHub suele saturarse y descartar crons)
+    # + 2 horarios de respaldo con protección anti-duplicados (solo publica 1 vez al día).
+    # Lunes a Viernes: 9:57 AM, respaldo 10:17 AM y 10:43 AM Nicaragua
+    - cron: '57 15 * * 1-5'
+    - cron: '17 16 * * 1-5'
+    - cron: '43 16 * * 1-5'
+    # Sábado y Domingo: 8:57 AM, respaldo 9:17 AM y 9:43 AM Nicaragua
+    - cron: '57 14 * * 0,6'
+    - cron: '17 15 * * 0,6'
+    - cron: '43 15 * * 0,6'
 
   # Permite probar o publicar manualmente en cualquier momento desde GitHub -> Actions
   workflow_dispatch:
@@ -31,6 +37,10 @@ on:
         default: false
         type: boolean
 
+concurrency:
+  group: auto-story-diario
+  cancel-in-progress: false
+
 jobs:
   publicar-estado:
     runs-on: ubuntu-latest
@@ -53,6 +63,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SITE_BASE_URL: https://cortesyestilos.amplify.app
           DAY_OVERRIDE: ${{ github.event.inputs.dia_override || 'auto' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
