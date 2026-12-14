@@ -193,7 +193,61 @@ async function publishTelegramPublicChannel({ botToken, channelId, imageBuffer, 
   console.log(`✅ Aviso diario publicado en el Canal de Telegram ${channelId} (message_id=${data.result?.message_id || 'OK'}).`);
 }
 
+function getNicaraguaDateKey(dateObj = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(dateObj);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+async function alreadyPublishedTodayOnSchedule() {
+  if (process.env.GITHUB_EVENT_NAME !== 'schedule') {
+    return false;
+  }
+  const repo = (process.env.GITHUB_REPOSITORY || '').trim();
+  const currentRunId = String(process.env.GITHUB_RUN_ID || '').trim();
+  if (!repo) return false;
+
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'barberia-yd-auto-story',
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  try {
+    const url = `https://api.github.com/repos/${repo}/actions/workflows/auto-story-diario.yml/runs?event=schedule&status=success&per_page=10`;
+    const res = await fetch(url, { headers });
+    if (!res.ok) return false;
+    const data = await parseJsonSafe(res);
+    const todayKey = getNicaraguaDateKey(new Date());
+
+    const priorToday = (data.workflow_runs || []).find((run) => {
+      if (String(run.id) === currentRunId) return false;
+      if (run.conclusion !== 'success') return false;
+      return getNicaraguaDateKey(new Date(run.created_at)) === todayKey;
+    });
+
+    if (priorToday) {
+      console.log(`✅ Ya se publicó hoy (${todayKey}) en la ejecución automática #${priorToday.run_number}. Se omite este horario de respaldo para no duplicar.`);
+      return true;
+    }
+  } catch (err) {
+    console.warn('⚠️ No se pudo verificar duplicados en GitHub API (continuando):', err.message);
+  }
+  return false;
+}
+
 async function main() {
+  if (await alreadyPublishedTodayOnSchedule()) {
+    return;
+  }
+
   const daySlug = getNicaraguaDaySlug();
   const dayInfo = SCHEDULE_INFO[daySlug];
   const filename = `story-${daySlug}.jpg`;
