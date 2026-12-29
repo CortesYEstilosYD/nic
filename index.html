@@ -1029,7 +1029,7 @@
             { id: "barba-cejas", name: "Recorte de Barba y Cejas", category: "barba", price: 120, duration: "25 min", badge: "Precisión", desc: "Perfilado simétrico de barba y cejas.", icon: "fa-user-tie" },
             { id: "afeitado", name: "Afeitado Tradicional", category: "barba", price: 50, duration: "25 min", badge: "", desc: "Afeitado suave con navaja nueva.", icon: "fa-spray-can-sparkles" },
             { id: "facial", name: "Limpieza Facial Masculina", category: "barba", price: 120, duration: "30 min", badge: "Piel", desc: "Limpieza profunda de impurezas.", icon: "fa-spa" },
-            { id: "manicure-pedicure", name: "Manicure y Pedicure", category: "estetica", price: 200, duration: "45 min", badge: "Pizarra", desc: "Cuidado integral de manos y pies.", icon: "fa-hand-sparkles" },
+            { id: "manicure-pedicure", name: "Manicure y Pedicure", category: "estetica", price: null, duration: "45 min", badge: "Pizarra", desc: "Cuidado integral de manos y pies.", icon: "fa-hand-sparkles" },
             { id: "combo-yd", name: "Combo Completo YD (Corte + Barba + Facial)", category: "estetica", price: 320, duration: "65 min", badge: "VIP", desc: "Corte + Barba + Cejas + Facial.", icon: "fa-crown" }
         ];
 
@@ -1151,7 +1151,9 @@
                     <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
                         <div>
                             <span class="text-xs text-gray-400 block"><i class="fa-regular fa-clock mr-1"></i>${service.duration}</span>
-                            <span class="text-2xl font-black text-gold-400">${BARBER_CONFIG.currency} ${service.price}</span>
+                            ${service.price !== null && service.price !== undefined
+                                ? `<span class="text-2xl font-black text-gold-400">${BARBER_CONFIG.currency} ${service.price}</span>`
+                                : `<span class="text-xs font-bold uppercase tracking-wider text-gold-400/90">Consultar</span>`}
                         </div>
                         <button type="button" onclick="selectServiceAndScroll('${service.id}')" class="bg-white/10 hover:bg-gold-500 text-white hover:text-dark-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all">
                             Agendar
@@ -1163,7 +1165,7 @@
 
         function populateBookingSelect() {
             const select = document.getElementById("service-select");
-            select.innerHTML = SERVICES_DATA.map(s => `<option value="${s.id}">${s.name} — ${BARBER_CONFIG.currency} ${s.price}</option>`).join('');
+            select.innerHTML = SERVICES_DATA.map(s => `<option value="${s.id}">${s.price !== null && s.price !== undefined ? `${s.name} — ${BARBER_CONFIG.currency} ${s.price}` : s.name}</option>`).join('');
             updateBookingSummary();
         }
 
@@ -1172,7 +1174,9 @@
             const selected = SERVICES_DATA.find(s => s.id === select.value) || SERVICES_DATA[0];
             document.getElementById("summary-service").textContent = selected.name;
             document.getElementById("summary-duration").textContent = selected.duration;
-            document.getElementById("summary-price").textContent = `${BARBER_CONFIG.currency} ${selected.price}`;
+            document.getElementById("summary-price").textContent = (selected.price !== null && selected.price !== undefined)
+                ? `${BARBER_CONFIG.currency} ${selected.price}`
+                : "Consultar";
         }
 
         function selectServiceAndScroll(serviceId) {
@@ -1233,7 +1237,7 @@
                 `👤 *Cliente:* ${name}`,
                 `📱 *Teléfono:* ${phone}`,
                 `✂️ *Servicio:* ${service.name}`,
-                `💰 *Precio:* ${BARBER_CONFIG.currency} ${service.price}`,
+                ...(service.price !== null && service.price !== undefined ? [`💰 *Precio:* ${BARBER_CONFIG.currency} ${service.price}`] : []),
                 `📅 *Fecha:* ${date}`,
                 `⏰ *Hora:* ${time}`,
                 `📍 *Dirección:* ${BARBER_CONFIG.address}`
