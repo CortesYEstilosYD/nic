@@ -4,7 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Barbería Cortes y Estilos YD | KM27 Carretera Sur, El Crucero</title>
-    <meta name="description" content="Barbería Cortes y Estilos YD en El Crucero, Nicaragua (KM27 Carretera Sur, 2 cuadras arriba camino de Temoa). Cortes Fade, Niños, Barba, Cejas, Facial, Manicure y Pedicure. Reserva al +505 8876 7598.">
+    <meta name="description" content="Barbería Cortes y Estilos YD en El Crucero, Nicaragua (KM27 Carretera Sur, 2 cuadras arriba camino de Temoa). Cortes Fade, Curly Taper, Diseños a Navaja, Niños, Barba, Cejas, Facial, Manicure y Pedicure. Reserva al +505 8876 7598.">
+    <link rel="icon" type="image/png" href="logo-oficial.png">
+
+    <!-- Open Graph / Vista Previa WhatsApp, Facebook y Telegram -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://cortesyestilos.amplify.app/">
+    <meta property="og:title" content="Barbería Cortes y Estilos YD | El Crucero, KM 27 Carretera Sur">
+    <meta property="og:description" content="Transformaciones reales: Cortes Fade (C$ 100), Curly Taper, Diseños a Navaja, Barba, Cejas y Combo VIP. Agenda directo al +505 8876-7598.">
+    <meta property="og:image" content="https://cortesyestilos.amplify.app/yd26-og-portada.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Barbería Cortes y Estilos YD | KM 27 Carretera Sur">
+    <meta name="twitter:description" content="Cortes Fade, Curly Taper, Diseños a Navaja y Perfilado de Barba en El Crucero. Reserva en línea.">
+    <meta name="twitter:image" content="https://cortesyestilos.amplify.app/yd26-og-portada.jpg">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -93,6 +107,75 @@
             border-color: rgba(212, 175, 55, 0.55);
         }
 
+        /* Comparador interactivo Antes / Después */
+        .ba-range {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: ew-resize;
+        }
+        .ba-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: transparent;
+            cursor: ew-resize;
+        }
+        .ba-range::-moz-range-thumb {
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 9999px;
+            background: transparent;
+            cursor: ew-resize;
+        }
+
+        /* Animación premium del Logo Oficial YD */
+        @keyframes ydShimmerSweep {
+            0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+            15% { opacity: 0.75; }
+            45% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
+            100% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
+        }
+        @keyframes ydGoldPulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 55, 0.35), 0 0 26px rgba(212, 175, 55, 0.12); }
+            50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), 0 0 42px rgba(212, 175, 55, 0.28); }
+        }
+        @keyframes ydRingSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .yd-logo-animated {
+            position: relative;
+            overflow: hidden;
+            animation: ydGoldPulse 3.6s ease-in-out infinite;
+        }
+        .yd-logo-animated::after {
+            content: "";
+            position: absolute;
+            top: -10%;
+            left: 0;
+            width: 48%;
+            height: 120%;
+            background: linear-gradient(90deg, transparent, rgba(255, 243, 196, 0.62), transparent);
+            animation: ydShimmerSweep 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .yd-logo-ring {
+            position: relative;
+        }
+        .yd-logo-ring::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 9999px;
+            background: conic-gradient(from 0deg, #d4af37, #fef08a, #961e1b, #2c3e6b, #d4af37);
+            animation: ydRingSpin 9s linear infinite;
+            z-index: 0;
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -116,8 +199,10 @@
     <header id="main-navbar" class="fixed left-0 w-full z-40 bg-dark-950/90 backdrop-blur-md border-b border-white/10 transition-all top-[5px]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="#inicio" class="flex items-center gap-3 group">
-                <div class="w-[52px] h-[52px] rounded-full p-0.5 bg-gradient-to-tr from-gold-500 via-ydred-500 to-ydblue-600 shadow-lg shadow-gold-500/20 shrink-0 flex items-center justify-center">
-                    <span aria-hidden="true" class="w-12 h-12 rounded-full bg-ydblue-600 text-white font-bold grid place-items-center shrink-0">YD</span>
+                <div class="yd-logo-ring w-[56px] h-[56px] rounded-full p-[2.5px] shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                    <div class="yd-logo-animated relative z-10 w-full h-full rounded-full bg-dark-950 flex items-center justify-center">
+                        <img src="logo-oficial.png" alt="Logo Oficial Barbería Cortes y Estilos YD" class="w-full h-full rounded-full object-cover">
+                    </div>
                 </div>
                 <div>
                     <span class="block font-serif font-extrabold text-sm sm:text-lg tracking-wider text-white group-hover:text-gold-400 transition-colors">
@@ -245,6 +330,12 @@
                         <div class="absolute -inset-2 bg-gradient-to-tr from-gold-500/30 via-ydred-500/20 to-ydblue-600/30 rounded-3xl blur-xl"></div>
                         <div class="relative bg-dark-800 border border-white/15 rounded-3xl overflow-hidden shadow-2xl">
                             <img src="barberia-yd-interior.jpeg" alt="Interior de Barbería Cortes y Estilos YD" width="1280" height="586" class="block w-full h-auto">
+                            <!-- Sello flotante con Logo Oficial Animado -->
+                            <div class="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 yd-logo-ring w-16 h-16 sm:w-20 sm:h-20 rounded-full p-[3px] shadow-2xl">
+                                <div class="yd-logo-animated relative z-10 w-full h-full rounded-full bg-dark-950">
+                                    <img src="logo-oficial.png" alt="Sello Oficial Barbería Cortes y Estilos YD" class="w-full h-full rounded-full object-cover">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -281,6 +372,121 @@
                     <button type="button" onclick="filterGallery('redes')" data-gal="redes" class="gal-filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-800 text-gray-300 hover:text-white border border-white/10 transition-all">
                         <i class="fa-solid fa-video text-gold-400 mr-1"></i> TikTok y Facebook
                     </button>
+                </div>
+            </div>
+
+            <!-- BLOQUE ESTRELLA: COMPARADOR INTERACTIVO ANTES / DESPUÉS + 3 CORTES DESTACADOS -->
+            <div class="mb-12 grid lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Slider Interactivo Antes / Después -->
+                <div class="lg:col-span-6 bg-dark-900 border border-gold-500/40 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-gold-400">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Transformación Real · Desliza para comparar
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-gold-500/15 text-gold-400 border border-gold-500/30">
+                            Fade + Barba
+                        </span>
+                    </div>
+
+                    <div id="ba-container" class="relative w-full aspect-[4/5] max-h-[520px] rounded-2xl overflow-hidden bg-dark-950 border border-white/10 select-none">
+                        <!-- Imagen DESPUÉS (fondo) -->
+                        <img src="yd26-despues-fade-barba.webp" alt="Después: Corte Fade Texturizado y Barba Perfilada en Barbería Cortes y Estilos YD" class="absolute inset-0 w-full h-full object-cover object-top pointer-events-none">
+                        <!-- Imagen ANTES (recortada dinámicamente) -->
+                        <div id="ba-before-wrap" class="absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 50% 0 0);">
+                            <img src="yd26-antes-fade-barba.webp" alt="Antes del corte en Barbería Cortes y Estilos YD" class="w-full h-full object-cover object-top filter saturate-75 brightness-90">
+                        </div>
+
+                        <!-- Etiquetas -->
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-dark-950/85 border border-white/25 text-gray-200 text-[11px] font-extrabold uppercase tracking-wider pointer-events-none">
+                            Antes
+                        </span>
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-gradient-to-r from-gold-400 to-amber-500 text-dark-950 text-[11px] font-extrabold uppercase tracking-wider shadow-lg pointer-events-none">
+                            Después
+                        </span>
+
+                        <!-- Línea y manija dorada -->
+                        <div id="ba-divider" class="absolute top-0 bottom-0 w-0.5 bg-gold-400 shadow-[0_0_16px_rgba(251,191,36,0.9)] pointer-events-none" style="left: 50%;">
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-gold-400 to-amber-600 text-dark-950 border-2 border-dark-950 shadow-xl flex items-center justify-center font-black text-xs">
+                                <i class="fa-solid fa-arrows-left-right"></i>
+                            </div>
+                        </div>
+
+                        <!-- Control deslizante accesible (mouse y táctil) -->
+                        <input id="ba-slider" type="range" min="5" max="95" value="50" aria-label="Deslizar para comparar Antes y Después" oninput="updateBeforeAfterSlider(this.value)" class="ba-range absolute inset-0 w-full h-full z-20 m-0 opacity-0">
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs text-gray-300">
+                            <strong class="text-white">Fade Texturizado + Barba Perfilada:</strong> degradado limpio y acabado a navaja.
+                        </p>
+                        <button type="button" onclick="selectServiceAndScroll('corte-fade')" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-extrabold text-xs transition-all shrink-0">
+                            Quiero este cambio <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: 3 Estilos Nuevos Destacados -->
+                <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+                    <div class="bg-dark-900 border border-white/10 rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <span class="text-gold-400 text-[11px] font-extrabold uppercase tracking-widest block">Nuevos Trabajos Recientes</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-extrabold text-white mt-1">3 ESTILOS QUE ESTÁN DOMINANDO</h3>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">Toca cualquiera para ampliar o apártalo directo en nuestra agenda.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-4 p-3 rounded-2xl bg-dark-950/80 border border-white/10 hover:border-gold-500/45 transition-all">
+                                <img src="yd26-despues-fade-barba.webp" alt="Fade Texturizado y Barba" onclick="openDirectLightbox('yd26-despues-fade-barba.webp','Fade Texturizado + Barba Perfilada','Transformación Real')" class="w-20 h-20 rounded-xl object-cover object-top cursor-pointer shrink-0 border border-gold-500/30">
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[10px] font-extrabold uppercase text-gold-400">01 · El Más Pedido</span>
+                                    <h4 class="text-white font-bold text-sm truncate">Fade Texturizado + Barba</h4>
+                                    <p class="text-gray-400 text-xs line-clamp-1">Degradado limpio conectado con perfilado a navaja.</p>
+                                </div>
+                                <button type="button" onclick="selectServiceAndScroll('corte-fade')" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500 text-gold-400 hover:text-dark-950 border border-gold-500/30 font-extrabold text-xs transition-all shrink-0">
+                                    C$ 100
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-4 p-3 rounded-2xl bg-dark-950/80 border border-white/10 hover:border-gold-500/45 transition-all">
+                                <img src="yd26-curly-taper-perfil.webp" alt="Curly Low Taper Fade" onclick="openDirectLightbox('yd26-curly-taper-perfil.webp','Curly Low Taper Fade','Tendencia Juvenil')" class="w-20 h-20 rounded-xl object-cover object-top cursor-pointer shrink-0 border border-gold-500/30">
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[10px] font-extrabold uppercase text-gold-400">02 · Cabello Rizado</span>
+                                    <h4 class="text-white font-bold text-sm truncate">Curly Low Taper Fade</h4>
+                                    <p class="text-gray-400 text-xs line-clamp-1">Volumen natural en rizos con patillas y nuca limpias.</p>
+                                </div>
+                                <button type="button" onclick="selectServiceAndScroll('corte-fade')" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500 text-gold-400 hover:text-dark-950 border border-gold-500/30 font-extrabold text-xs transition-all shrink-0">
+                                    C$ 100
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-4 p-3 rounded-2xl bg-dark-950/80 border border-white/10 hover:border-gold-500/45 transition-all">
+                                <img src="yd26-burst-fade-doble-linea.webp" alt="Burst Fade con Doble Línea a Navaja" onclick="openDirectLightbox('yd26-burst-fade-doble-linea.webp','Burst Fade + Doble Línea a Navaja','Diseño Freestyle')" class="w-20 h-20 rounded-xl object-cover object-top cursor-pointer shrink-0 border border-gold-500/30">
+                                <div class="flex-1 min-w-0">
+                                    <span class="text-[10px] font-extrabold uppercase text-gold-400">03 · Estilo Urbano</span>
+                                    <h4 class="text-white font-bold text-sm truncate">Burst Fade + Diseño a Navaja</h4>
+                                    <p class="text-gray-400 text-xs line-clamp-1">Modern Mullet con doble línea freestyle hecha a pulso.</p>
+                                </div>
+                                <button type="button" onclick="selectServiceAndScroll('corte-fade')" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500 text-gold-400 hover:text-dark-950 border border-gold-500/30 font-extrabold text-xs transition-all shrink-0">
+                                    C$ 100
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+                            <span class="text-xs text-gray-400">Síguenos para ver cortes nuevos cada semana:</span>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="https://www.tiktok.com/@barberiacortesyestilosyd" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-pink-600 text-gray-200 hover:text-white text-xs font-bold border border-white/10 transition-colors">
+                                    <i class="fa-brands fa-tiktok mr-1"></i>TikTok
+                                </a>
+                                <a href="https://instagram.com/barberia_cortes_y_estilos_yd" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-pink-500 text-gray-200 hover:text-white text-xs font-bold border border-white/10 transition-colors">
+                                    <i class="fa-brands fa-instagram mr-1"></i>Instagram
+                                </a>
+                                <a href="https://cortesyestilos.amplify.app/canal-whatsapp/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-500 text-emerald-300 hover:text-dark-950 text-xs font-bold border border-emerald-500/30 transition-colors">
+                                    <i class="fa-brands fa-whatsapp mr-1"></i>Canal WA
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -489,9 +695,17 @@
                     <div class="w-full h-72 rounded-2xl overflow-hidden bg-dark-950 border border-white/10">
                         <iframe title="Mapa de El Crucero, Nicaragua" src="https://www.google.com/maps?q=El%20Crucero%2C%20Managua%2C%20Nicaragua&amp;z=14&amp;output=embed" width="100%" height="100%" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
-                    <a href="https://www.google.com/maps/search/?api=1&amp;query=Barber%C3%ADa%20Cortes%20y%20Estilos%20YD%2C%20KM%2027%20Carretera%20Sur%2C%20El%20Crucero%2C%20Nicaragua" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-extrabold text-dark-950 hover:bg-gold-400">
-                        <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Abrir en Google Maps
-                    </a>
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <a href="https://www.google.com/maps/search/?api=1&amp;query=Barber%C3%ADa%20Cortes%20y%20Estilos%20YD%2C%20KM%2027%20Carretera%20Sur%2C%20El%20Crucero%2C%20Nicaragua" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-extrabold text-dark-950 hover:bg-gold-400 transition-colors">
+                            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Abrir en Google Maps
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&amp;query=Barber%C3%ADa%20Cortes%20y%20Estilos%20YD%2C%20KM%2027%20Carretera%20Sur%2C%20El%20Crucero%2C%20Nicaragua" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-dark-800 hover:bg-gold-500/20 border border-gold-500/40 px-4 py-2.5 text-sm font-bold text-gold-400 transition-colors">
+                            <i class="fa-solid fa-star" aria-hidden="true"></i> Déjanos 5⭐ en Google
+                        </a>
+                        <a href="https://cortesyestilos.amplify.app/canal-whatsapp/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-500 border border-emerald-500/40 px-4 py-2.5 text-sm font-bold text-emerald-300 hover:text-dark-950 transition-colors">
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Canal WhatsApp
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -669,6 +883,70 @@
 
         const GALLERY_DATA = [
             {
+                file: "yd26-despues-fade-barba.webp",
+                type: "image",
+                title: "Fade Texturizado + Barba Perfilada",
+                tag: "Nuevo · Transformación",
+                category: "cortes",
+                desc: "Cambio completo: degradado limpio y perfilado de barba al detalle."
+            },
+            {
+                file: "yd26-curly-taper-perfil.webp",
+                type: "image",
+                title: "Curly Low Taper Fade",
+                tag: "Nuevo · Tendencia",
+                category: "cortes",
+                desc: "Volumen natural en rizos con patillas y nuca degradadas al ras."
+            },
+            {
+                file: "yd26-burst-fade-doble-linea.webp",
+                type: "image",
+                title: "Burst Fade + Doble Línea a Navaja",
+                tag: "Nuevo · Diseño",
+                category: "cortes",
+                desc: "Modern Mullet texturizado con diseño freestyle hecho a pulso."
+            },
+            {
+                file: "yd26-fade-perfil-limpio.webp",
+                type: "image",
+                title: "Detalle Degradado Lateral + Barba",
+                tag: "Acabado Pro",
+                category: "cortes",
+                desc: "Transición suave sin líneas y conexión limpia con la barba."
+            },
+            {
+                file: "yd26-curly-taper-rostro-ceja.webp",
+                type: "image",
+                title: "Curly Taper + Detalle en Ceja",
+                tag: "Estilo Juvenil",
+                category: "cortes",
+                desc: "Rizos definidos con línea sutil en ceja y perfil simétrico."
+            },
+            {
+                file: "yd26-curly-taper-nuca.webp",
+                type: "image",
+                title: "Acabado 360° en Nuca (Cabello Rizado)",
+                tag: "Precisión 360°",
+                category: "cortes",
+                desc: "Limpieza impecable en nuca respetando la caída del rizo."
+            },
+            {
+                file: "yd26-modern-mullet-perfil.webp",
+                type: "image",
+                title: "Modern Mullet Texturizado",
+                tag: "Urbano",
+                category: "cortes",
+                desc: "Ondas superiores con contraste limpio alrededor de la oreja."
+            },
+            {
+                file: "yd26-modern-mullet-espalda.webp",
+                type: "image",
+                title: "Acabado Posterior Pulido",
+                tag: "Acabado Real",
+                category: "cortes",
+                desc: "Contorno cuadrado limpio y textura estructurada atrás."
+            },
+            {
                 type: "tiktok",
                 url: "https://vt.tiktok.com/ZSgQsKfwv/",
                 file: "WhatsApp Image 2026-10-25 at 1.19.09 PM.jpeg",
@@ -785,7 +1063,7 @@
 
                 return `
                     <div onclick="openLightbox(${idx})" class="group cursor-pointer relative rounded-2xl overflow-hidden bg-dark-900 border border-white/10 h-80 shadow-xl">
-                        <img src="${item.file}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="${item.file}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/35 to-transparent flex flex-col justify-end p-5">
                             <div class="flex items-center justify-between mb-1">
                                 <span class="bg-gold-500 text-dark-950 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md">${item.tag}</span>
@@ -823,6 +1101,22 @@
             document.getElementById("lightbox-tag").textContent = item.tag;
             document.getElementById("lightbox-title").textContent = item.title;
             document.getElementById("lightbox-modal").classList.remove("hidden");
+        }
+
+        function openDirectLightbox(file, title, tag) {
+            const lightboxImg = document.getElementById("lightbox-img");
+            lightboxImg.src = file;
+            document.getElementById("lightbox-tag").textContent = tag || "Corte Real";
+            document.getElementById("lightbox-title").textContent = title || "Barbería Cortes y Estilos YD";
+            document.getElementById("lightbox-modal").classList.remove("hidden");
+        }
+
+        function updateBeforeAfterSlider(val) {
+            const pct = Math.max(5, Math.min(95, Number(val) || 50));
+            const wrap = document.getElementById("ba-before-wrap");
+            const divider = document.getElementById("ba-divider");
+            if (wrap) wrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+            if (divider) divider.style.left = `${pct}%`;
         }
 
         function closeLightbox() {
